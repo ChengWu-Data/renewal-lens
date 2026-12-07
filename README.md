@@ -7,13 +7,16 @@
 [Editable Decision Brief (PPTX)](outputs/decision_review/Pricing_Gap_Decision_Review.pptx) ·
 [Review Workbook (XLSX)](outputs/decision_review/Subscription_Pricing_Review.xlsx) ·
 [QA Report](docs/QA_REPORT.md) ·
+[SQL Cross-Check](docs/SQL_CROSS_CHECK.md) ·
+[Review Economics](docs/REVIEW_ECONOMICS.md) ·
+[Pilot Design](docs/PILOT_DESIGN.md) ·
 [Data Dictionary](DATA_DICTIONARY.md)
 
 > **Synthetic-data project.** Every account name, customer identifier, transaction ID, contract ID, domain, product label, price, date, renewal setting, and validation label in this repository is generated. The project does not contain live customer records and does not connect to a production billing, CRM, or payment system.
 
-**Author:** Thea Wu  
-**Implementation:** Independently designed, implemented, validated, and documented by Thea Wu.  
-**Academic context:** Developed in the context of Columbia University's IEOR E4511 capstone. The public portfolio version is generalized and does not include sponsor-identifying materials or institutional / sponsor logos.
+**Author:** Cheng Wu  
+**Implementation:** Independently designed, implemented, validated, and documented by Cheng Wu.  
+**Academic context:** Developed in the context of Columbia University's capstone. The public portfolio version is generalized and does not include sponsor-identifying materials or institutional / sponsor logos.
 
 ---
 
@@ -57,6 +60,9 @@ I independently completed the implementation and project deliverables, including
 - Defined the review buckets, nine evidence signals, seven-component priority score, and separate first-case suitability screen.
 - Implemented ground-truth recovery checks, ranking evaluation, and sensitivity analysis.
 - Built the Jupyter analysis workflow, Excel review workbook, account-level case reviews, analytical figures, and decision brief.
+- Reimplemented the core logic in SQL (DuckDB) and cross-checked it against the Python pipeline.
+- Built a review-economics model (break-even churn, review order and capacity) under stated assumptions.
+- Designed the first-wave pilot: metrics, control group, sample size and analysis plan.
 - Wrote the documentation, QA checks, and reproducible run pipeline.
 
 The course context was a capstone registered under a group designation. This repository describes the work I personally designed and implemented.
@@ -412,7 +418,7 @@ The public repository intentionally excludes the classroom presentation that con
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/<your-github-username>/renewal-lens.git
+git clone https://github.com/ChengWu-Data/renewal-lens.git
 cd renewal-lens
 ```
 
@@ -527,7 +533,7 @@ For these reasons, the output is a **review queue**, not a price-change recommen
 
 ## Authorship and license
 
-This repository documents an implementation independently designed, built, tested, and written by **Thea Wu**. The course context is Columbia University's IEOR E4511 capstone; the public repository describes the work personally completed by the author.
+This repository documents an implementation independently designed, built, tested, and written by **Cheng Wu**. The course context is Columbia University's IEOR E4511 capstone; the public repository describes the work personally completed by the author.
 
 No sponsor name, sponsor logo, institutional logo, live customer data, or production-system credentials are included in this public version.
 
