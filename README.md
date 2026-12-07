@@ -11,9 +11,9 @@
 
 > **Synthetic-data project.** Every account name, customer identifier, transaction ID, contract ID, domain, product label, price, date, renewal setting, and validation label in this repository is generated. The project does not contain live customer records and does not connect to a production billing, CRM, or payment system.
 
-**Author:** Thea Wu  
-**Implementation:** Independently designed, implemented, validated, and documented by Thea Wu.  
-**Academic context:** Developed in the context of Columbia University's IEOR E4511 capstone. The public portfolio version is generalized and does not include sponsor-identifying materials or institutional / sponsor logos.
+**Author:** Cheng Wu  
+**Implementation:** Independently designed, implemented, validated, and documented by Cheng Wu.  
+**Academic context:** Developed in the context of Columbia University's capstone. The public portfolio version is generalized and does not include sponsor-identifying materials or institutional / sponsor logos.
 
 ---
 
@@ -474,7 +474,7 @@ For these reasons, the output is a **review queue**, not a price-change recommen
 
 ## Authorship and license
 
-This repository documents an implementation independently designed, built, tested, and written by **Thea Wu**. The course context is Columbia University's IEOR E4511 capstone; the public repository describes the work personally completed by the author.
+This repository documents an implementation independently designed, built, tested, and written by **Cheng Wu**. The course context is Columbia University's IEOR E4511 capstone; the public repository describes the work personally completed by the author.
 
 No sponsor name, sponsor logo, institutional logo, live customer data, or production-system credentials are included in this public version.
 
