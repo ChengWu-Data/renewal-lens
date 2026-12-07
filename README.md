@@ -11,9 +11,9 @@
 
 > **Synthetic-data project.** Every account name, customer identifier, transaction ID, contract ID, domain, product label, price, date, renewal setting, and validation label in this repository is generated. The project does not contain live customer records and does not connect to a production billing, CRM, or payment system.
 
-**Author:** Cheng Wu  
-**Implementation:** Independently designed, implemented, validated, and documented by Cheng Wu.  
-**Academic context:** Developed in the context of Columbia University's capstone. The public portfolio version is generalized and does not include sponsor-identifying materials or institutional / sponsor logos.
+**Author:** Thea Wu  
+**Implementation:** Independently designed, implemented, validated, and documented by Thea Wu.  
+**Academic context:** Developed in the context of Columbia University's IEOR E4511 capstone. The public portfolio version is generalized and does not include sponsor-identifying materials or institutional / sponsor logos.
 
 ---
 
@@ -26,6 +26,9 @@
 - [Results at a glance](#results-at-a-glance)
 - [Methodology](#methodology)
 - [Validation and robustness](#validation-and-robustness)
+- [SQL implementation](#sql-implementation)
+- [Review economics](#review-economics)
+- [Pilot design](#pilot-design)
 - [Visual results](#visual-results)
 - [Repository contents](#repository-contents)
 - [Run the project](#run-the-project)
@@ -276,6 +279,46 @@ These checks demonstrate that the pipeline behaves consistently on its own contr
 
 The latest full QA run passed **47 of 47 checks**. The earlier October 28 snapshot passed **5 of 5 baseline checks**.
 
+## SQL implementation
+
+`sql/renewal_review.sql` rebuilds the core logic from the raw CSV in DuckDB: current lines, line types, pricing mode, next-term links, effective configuration, price-history chains with a recursive CTE, and the seven review buckets. `code/sql_cross_check.py` runs it and compares it with the Python pipeline.
+
+| Measure | SQL result | Python pipeline |
+|---|---:|---:|
+| Current lines / customers | 859 / 702 | 859 / 702 |
+| Lines with a linked next term | 62 | 62 |
+| Renewal terms traced | 10,107 | 10,107 |
+| Product lines: 4% / 2.5% / no uplift / manual | 283 / 65 / 227 / 26 | 283 / 65 / 227 / 26 |
+| Review buckets A to G | 183 / 22 / 26 / 150 / 16 / 16 / 289 | 183 / 22 / 26 / 150 / 16 / 16 / 289 |
+| Years since last increase, 227 no-uplift lines | identical | identical |
+
+The two implementations are written independently from the same rules, so a mismatch points to a logic or data-handling error in one of them. Details: [`docs/SQL_CROSS_CHECK.md`](docs/SQL_CROSS_CHECK.md).
+
+```bash
+python code/sql_cross_check.py
+```
+
+## Review economics
+
+The 4% scenario says what the price gap is worth if every account allowed the change and nobody left. [`docs/REVIEW_ECONOMICS.md`](docs/REVIEW_ECONOMICS.md) adds what the scenario leaves out: the cost of a review, the chance a contract allows the change, the churn it might cause, and how many accounts are worth reviewing. Every economic input is an assumption, listed at the top of `code/review_economics.py`.
+
+Under the stated assumptions:
+
+- An increase of 4% pays only while it adds less than about 4.8 points to an account's churn probability (at 80% gross margin). The break-even for a 2.5% step is 3.0 points.
+- Of the $65,319 scenario, about $23,200 is the expected first-year gain after the chance that contracts allow the change and expected churn, before review cost.
+- Reviewing all 231 core-review accounts by hand has a negative expected net value over three years. About 50 reviews in the right order capture almost all of the value.
+- Order matters. Sorting by the priority score alone is near break-even once review time has a cost; sorting by ARR adjusted for the chance of an exception comes close to the best possible order. The score is a filter for which accounts need a look, not a value ranking.
+
+![Expected net value by review order](outputs/economics/fig_net_value_by_review_order.png)
+
+```bash
+python code/review_economics.py
+```
+
+## Pilot design
+
+[`docs/PILOT_DESIGN.md`](docs/PILOT_DESIGN.md) sets out how the first four proposed cases would be run and measured: the decision the pilot informs, metrics and their timing, a control group for the second wave, sample sizes, a pre-set analysis plan and stop rule, and the biases to state. Its main point is that four accounts test whether the process can run, not what acceptance or churn rates are, and that a controlled churn test is out of reach for a population of this size.
+
 ## Visual results
 
 ### Review funnel
@@ -316,8 +359,13 @@ renewal-lens/
 │   ├── generate_synthetic_export.py
 │   ├── run_notebook.py
 │   ├── finalize_public_metadata.py
+│   ├── sql_cross_check.py
+│   ├── review_economics.py
 │   ├── uplift_review_pipeline.ipynb
 │   └── uplift_review_pipeline_executed.ipynb
+│
+├── sql/
+│   └── renewal_review.sql
 │
 ├── data/
 │   ├── README.md
@@ -330,9 +378,13 @@ renewal-lens/
 │   ├── DATA_DEFINITIONS_AND_LIMITS.md
 │   ├── DECISION_LOG.md
 │   ├── FINDINGS_SUMMARY.md
-│   └── QA_REPORT.md
+│   ├── QA_REPORT.md
+│   ├── SQL_CROSS_CHECK.md
+│   ├── REVIEW_ECONOMICS.md
+│   └── PILOT_DESIGN.md
 │
 └── outputs/
+    ├── economics/
     ├── asof_2026-11-10/
     │   ├── figures/
     │   ├── case reviews
@@ -401,7 +453,7 @@ If dependencies are already installed:
 SKIP_DEPENDENCY_INSTALL=1 ./run_pipeline.sh
 ```
 
-The script regenerates the synthetic billing exports, runs the October 28 baseline pass, executes the full November 10 analysis, and rebuilds the figures, workbook, case reviews, and decision brief.
+The script regenerates the synthetic billing exports, runs the October 28 baseline pass, executes the full November 10 analysis, rebuilds the figures, workbook, case reviews, and decision brief, then runs the SQL cross-check and the review-economics model.
 
 **Important:** `run_pipeline.sh` removes and recreates the generated `processed/` and `outputs/` directories before running. Keep any personal edits or additional files outside those directories.
 
@@ -465,6 +517,7 @@ For these reasons, the output is a **review queue**, not a price-change recommen
 - **Python**
 - **Pandas / NumPy** for data preparation and feature construction
 - **SciPy** for ranking and sensitivity analysis
+- **DuckDB** for the SQL implementation of the core logic
 - **Matplotlib** for analytical figures
 - **Jupyter Notebook** for the documented workflow
 - **openpyxl** for the review workbook
@@ -474,7 +527,7 @@ For these reasons, the output is a **review queue**, not a price-change recommen
 
 ## Authorship and license
 
-This repository documents an implementation independently designed, built, tested, and written by **Cheng Wu**. The course context is Columbia University's IEOR E4511 capstone; the public repository describes the work personally completed by the author.
+This repository documents an implementation independently designed, built, tested, and written by **Thea Wu**. The course context is Columbia University's IEOR E4511 capstone; the public repository describes the work personally completed by the author.
 
 No sponsor name, sponsor logo, institutional logo, live customer data, or production-system credentials are included in this public version.
 

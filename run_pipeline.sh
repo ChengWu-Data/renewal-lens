@@ -26,6 +26,10 @@ cp outputs/asof_2026-11-10/Findings_Summary_asof_2026-11-10_v1.md docs/FINDINGS_
 
 python code/finalize_public_metadata.py
 
+# SQL implementation cross-checked against the Python outputs, then the review-economics model.
+python code/sql_cross_check.py --write-report
+python code/review_economics.py
+
 echo "Pipeline complete."
 echo "Processed data: processed/asof_2026-11-10"
 echo "Findings and figures: outputs/asof_2026-11-10"

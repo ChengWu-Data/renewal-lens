@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
-"""
-Synthetic subscription-billing export generator
-================================================
-Produces a fully fictional, seeded, transaction-level billing export with the same *structure* a SaaS billing
-system produces (one row per subscription term, renewal chains via `Renews` / `Renewed By`, renewal-factor
-labels, manual renewal prices, ancillary fee / discount / revenue-share lines, self-serve plans, imported
-legacy rows, cancelled terms, dirty labels, duplicate names ...).
+"""Generate a synthetic subscription-billing export with planted pricing situations.
 
-Nothing here is derived from any real customer: names, numbers, domains, prices and dates are generated.
+The export has the structure a billing system produces: one row per subscription term, renewal chains through
+`Renews` / `Renewed By`, renewal-factor labels, manual renewal prices, fee / discount / revenue-share lines,
+self-serve plans, imported legacy rows, cancelled terms and dirty labels.
 
-Every customer is created from a named *archetype* whose pricing behaviour is planted on purpose. The generator
-therefore also writes a ground-truth file, so the analysis pipeline can be tested for recovery:
-"does the pipeline put each planted situation into the review bucket and raise the signals it should?"
+Every customer is built from a named archetype with a planted pricing behaviour. The generator also writes a
+ground-truth file, so the pipeline can be tested on whether it puts each planted situation into the right
+review bucket and raises the right signals.
+
+Names, numbers, domains, prices and dates are generated from a fixed seed.
 
 Usage:  python generate_synthetic_export.py [--out DIR] [--seed N]
 """

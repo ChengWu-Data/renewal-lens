@@ -9,3 +9,4 @@ nbformat==5.10.4
 nbclient==0.10.4
 ipykernel==7.2.0
 pypdf==5.9.0
+duckdb==2.0.1
